@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="referrer" content="no-referrer" />
+  <title>AGRISAHAYAK - "Help in the field. Freshness at your door."</title>
+  <meta name="description" content="Direct farm-to-city vegetable & grocery buying platform connecting urban consumers directly with village farmers. Includes real-time stock, location tracking, mobile OTP auth, and Gemma AI agriculture chatbot.">
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Non-blocking Leaflet Map Styles -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Safe Global Fallbacks for CDN Libraries -->
+  <script>
+    window.lucide = window.lucide || { createIcons: function() {} };
+    window.L = window.L || { map: function() { return { setView: function() {}, addTo: function() {} }; } };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        regs.forEach(function(r) { r.unregister(); });
+      }).catch(function() {});
+    }
+  </script>
+  
+  
+  <!-- Non-blocking Optional CDN Scripts -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <!-- Razorpay SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- TOTP & QR Code SDKs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://bundle.run/buffer@6.0.3"></script>
+  <script src="https://unpkg.com/@otplib/preset-browser@12.0.1"></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+  <!-- ONNX Web Runtime for local AI -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+  <script src="./js/local-ai.js?v=1796290000"></script>
+  <!-- Core Standalone Application Logic -->
+  <script src="./js/app-bundle.js?v=1796290000" defer></script>
+  
+  <audio id="cropAiAudioPlayerStatic" style="display:none;"></audio>
+  <script>
+    // Direct Inline Safeguard Trigger
+    function initAgriAppSafe() {
+      try {
+        var hist = localStorage.getItem('cropAiHistory');
+        if (hist && (hist.indexOf('Detection:') !== -1 || hist.indexOf('Symptoms:') !== -1)) {
+          localStorage.removeItem('cropAiHistory');
+        }
+      } catch(e){}
+
+      if (typeof startAgriSahayakAppNow === 'function') {
+        startAgriSahayakAppNow();
+      } else if (typeof AgriSahayakApp === 'function' && !window.agriSahayakApp) {
+        window.agriSahayakApp = new AgriSahayakApp();
+      }
+      
+      // Auto-heal empty container if localStorage state was corrupt
+      setTimeout(function() {
+        var appDiv = document.getElementById('app');
+        if (appDiv && appDiv.children.length === 0) {
+          console.warn('Empty app container detected, resetting local storage state...');
+          localStorage.clear();
+          if (window.agriSahayakApp) {
+            window.agriSahayakApp.loadDefaultState();
+            window.agriSahayakApp.render();
+          }
+        }
+      }, 200);
+    }
+    
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      initAgriAppSafe();
+    } else {
+      window.addEventListener('DOMContentLoaded', initAgriAppSafe);
+    }
+  </script>
+</body>
+</html>
